@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=SoftKnob
+GenericName=Monitor Controls
+Comment=LG monitor controls
+Exec=softknob
+TryExec=softknob
+Icon=io.github.elienop.SoftKnob
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=monitor;display;brightness;contrast;picture mode;LG;UltraGear;
+StartupNotify=true
+SingleMainWindow=true

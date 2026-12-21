@@ -1,0 +1,51 @@
+[package]
+name = "softknob"
+version = "0.1.0"
+edition = "2021"
+description = "SoftKnob - control one LG monitor (DDC/CI through ddcutil) from KDE's system tray"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Elienop/SoftKnob"
+
+[dependencies]
+egui = "=0.31.1"
+eframe = { version = "=0.31.1", default-features = false, features = [
+    "accesskit",
+    "default_fonts",
+    "glow",
+    "wayland",
+    "x11",
+] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zbus = { version = "5", default-features = false, features = ["async-io"] }
+zvariant = "5"
+async-io = "2"
+# `libc::_exit` for the tray Quit's watchdog (main.rs `start_quit_watchdog`); std has
+# no call that ends the process without the C exit handlers. Already in the build (0.2.191,
+# through winit, zbus and smithay-client-toolkit), so no new code enters it.
+libc = "0.2"
+# A tray click hands KDE's activation token to the compositor from the tray thread
+# (src/activate.rs). All three packages are in the build without these lines too, at exactly
+# these versions, through winit and smithay-client-toolkit, and the lock has one entry of each, so
+# these lines add no package. What they do change is a feature flag: `wayland-client`'s own
+# `system` feature is off without its line and on with it (measured with
+# `cargo tree -f '{p} [{f}]'`); it only forwards to `wayland-backend/client_system`, which is on
+# either way, and gates no code of its own (wayland-client-0.31.15/Cargo.toml:48). `wayland-protocols` keeps its flags
+# (`client,staging,unstable,wayland-client`). The `=` pins do NOT make "the same copy as winit's"
+# (cargo already unifies semver-compatible versions into one, and `wayland-backend`, whose
+# process-wide state `ObjectId::from_ptr` really depends on, is not pinned at all); what they do is
+# keep patch and security releases of these three crates out until someone edits this file, and
+# make a winit bump that wants a newer `wayland-client` fail to resolve loudly instead of
+# splitting into two copies. `Cargo.lock` is what holds the versions the `unsafe` code in
+# activate.rs was read against.
+wayland-client = { version = "=0.31.15", features = ["system"] }
+wayland-protocols = { version = "=0.32.13", features = ["client", "staging"] }
+raw-window-handle = "=0.6.2"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

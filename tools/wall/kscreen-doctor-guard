@@ -1,0 +1,15 @@
+#!/bin/sh
+# kscreen-doctor inside the wall: run-walled.sh binds this file over /usr/bin/kscreen-doctor, so
+# inside the wall kscreen-doctor may only LIST outputs.
+# Allow-list, not deny-list: the program accepts Qt's compacted short options ("-doff" is
+# "--dpms off"), so refusing known-bad words would let those through.
+for a in "$@"; do
+  case "$a" in
+    -o|--outputs|-j|--json|-h|--help) ;;
+    *) echo "kscreen-doctor guard: '$a' is refused inside the wall; only listing (-o / -j) may run. Display changes are not tested inside the wall." >&2; exit 3 ;;
+  esac
+done
+# Inside the wall this script IS /usr/bin/kscreen-doctor, so it cannot find its own folder from
+# $0; run-walled.sh sets WALL_REAL_KSCREEN_DOCTOR to where it bound the real program. Without it
+# (outside the wall, or under a cleared environment) nothing runs.
+exec "${WALL_REAL_KSCREEN_DOCTOR:?is not set: this guard only runs inside the wall (run-walled.sh)}" "$@"

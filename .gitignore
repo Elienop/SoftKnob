@@ -1,0 +1,5 @@
+# Build output (cargo build from app/)
+app/target/
+
+# SonarScanner working folder (see sonar-project.properties)
+.sonar/

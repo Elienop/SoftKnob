@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.elienop.SoftKnob</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>SoftKnob</name>
+  <summary>Picture controls for one LG monitor model</summary>
+  <description>
+    <p>
+      SoftKnob is a small KDE Plasma app that controls the picture settings of one LG monitor
+      over DDC/CI, through ddcutil. It lives in the system tray: brightness, contrast, sharpness,
+      colour temperature, the red, green and blue levels, volume and the picture mode.
+    </p>
+    <p>
+      It works with one monitor model only, the LG UltraGear 45GR95QE-B, and was tested on that
+      monitor alone. SoftKnob is not affiliated with or endorsed by LG.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.elienop.SoftKnob.desktop</launchable>
+  <url type="homepage">https://github.com/Elienop/SoftKnob</url>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+</component>
