@@ -93,7 +93,7 @@ Diagnostics page shows LG's own name for a code where one is known.
 
 ## Install on Arch Linux and CachyOS
 
-`packaging/arch/PKGBUILD` builds SoftKnob 0.1.0 as a pacman package:
+`packaging/arch/PKGBUILD` builds SoftKnob 0.1.1 as a pacman package:
 
 ```
 git clone https://github.com/Elienop/SoftKnob.git
@@ -102,7 +102,7 @@ makepkg -si
 ```
 
 `makepkg -si` asks pacman for what is missing to build and run it (among them `cargo` and
-`ddcutil`), downloads the 0.1.0 source from this repository, builds the program on your machine
+`ddcutil`), downloads the 0.1.1 source from this repository, builds the program on your machine
 and installs it. It leaves its work folders (`src/`, `pkg/`) and the downloaded files in
 `packaging/arch/`; they can be deleted afterwards. SoftKnob is not on the AUR.
 

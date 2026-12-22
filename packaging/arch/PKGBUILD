@@ -1,6 +1,6 @@
 # Maintainer: Elienop <36500492+Elienop@users.noreply.github.com>
 pkgname=softknob
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Picture controls for the LG UltraGear 45GR95QE monitor over DDC/CI, in KDE's system tray"
 arch=('x86_64')
@@ -10,7 +10,7 @@ depends=('ddcutil' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libglvnd' 'libkscreen'
          'wayland')
 makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-b2sums=('8f743ba7bc51e715676d0c65e4887f0ee420280547eba1a1f589261b76b087bfee373c8a72116f328ecc5a9d41636bc1fccb976dc316a159b84692fe7c7b7708')
+b2sums=('7c8ab6cf98c745244d9a245b2a39493a7598b12f971f28741a398ed93a59f0566ad5fda9e2c798d9dbe1222e75ed5e36570dcad0c9ac77a875e8684d82acf9c3')
 
 prepare() {
     cd "SoftKnob-$pkgver/app"
