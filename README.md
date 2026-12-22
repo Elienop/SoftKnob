@@ -91,6 +91,32 @@ The codes, values and timings in `app/src/codes.rs` were measured on the monitor
 beside each code says which. SoftKnob was written from scratch and contains none of LG's code. Its
 Diagnostics page shows LG's own name for a code where one is known.
 
+## Install on Arch Linux and CachyOS
+
+`packaging/arch/PKGBUILD` builds SoftKnob 0.1.0 as a pacman package:
+
+```
+git clone https://github.com/Elienop/SoftKnob.git
+cd SoftKnob/packaging/arch
+makepkg -si
+```
+
+`makepkg -si` asks pacman for what is missing to build and run it (among them `cargo` and
+`ddcutil`), downloads the 0.1.0 source from this repository, builds the program on your machine
+and installs it. It leaves its work folders (`src/`, `pkg/`) and the downloaded files in
+`packaging/arch/`; they can be deleted afterwards. SoftKnob is not on the AUR.
+
+Remove it with `sudo pacman -R softknob`, or `sudo pacman -Rs softknob` to also remove the
+dependencies nothing else uses. Your profiles and the login entry (see below) stay in your home
+folder until you delete them.
+
+SoftKnob's package does not itself set up access to the monitor. Arch's `ddcutil` package brings
+the udev rule and loads the `i2c-dev` module at boot, so if `ddcutil` was installed just now,
+restart once and check that `ddcutil detect` lists the monitor: see "What it needs to run".
+
+Use the package or the per-user install below, not both: a per-user menu entry hides the
+package's, and if `~/.local/bin` is on your `PATH` it usually comes before `/usr/bin`.
+
 ## Build and install for your user
 
 You need Rust and Cargo (it was built with Rust 1.100; older versions are untested). Get the
@@ -120,7 +146,7 @@ pictures, log out and in again. Without the icon
 files the app still runs, with no icon of its own in the menu and a fixed-colour copy of the tray mark
 that the program carries.
 
-A package would put the same `packaging/icons/hicolor` tree under `/usr/share/icons/hicolor`.
+The Arch package puts the same `packaging/icons/hicolor` tree under `/usr/share/icons/hicolor`.
 
 SoftKnob keeps its profiles in `~/.config/softknob/profiles.json`. "Start at login" in its Settings
 writes `~/.config/autostart/io.github.elienop.SoftKnob.desktop`, which starts it with `--hidden`;

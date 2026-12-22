@@ -1,0 +1,37 @@
+# Maintainer: Elienop <36500492+Elienop@users.noreply.github.com>
+pkgname=softknob
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Picture controls for the LG UltraGear 45GR95QE monitor over DDC/CI, in KDE's system tray"
+arch=('x86_64')
+url="https://github.com/Elienop/SoftKnob"
+license=('GPL-3.0-or-later')
+depends=('ddcutil' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libglvnd' 'libkscreen' 'libxkbcommon'
+         'wayland')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('8f743ba7bc51e715676d0c65e4887f0ee420280547eba1a1f589261b76b087bfee373c8a72116f328ecc5a9d41636bc1fccb976dc316a159b84692fe7c7b7708')
+
+prepare() {
+    cd "SoftKnob-$pkgver/app"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target host-tuple
+}
+
+build() {
+    cd "SoftKnob-$pkgver/app"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release --all-features
+}
+
+package() {
+    cd "SoftKnob-$pkgver"
+    install -Dm0755 -t "$pkgdir/usr/bin/" "app/target/release/$pkgname"
+    install -Dm0644 -t "$pkgdir/usr/share/applications/" \
+        packaging/io.github.elienop.SoftKnob.desktop
+    install -Dm0644 -t "$pkgdir/usr/share/metainfo/" \
+        packaging/io.github.elienop.SoftKnob.metainfo.xml
+    cd packaging/icons
+    find hicolor -type f -exec install -Dm0644 {} "$pkgdir/usr/share/icons/{}" \;
+}
