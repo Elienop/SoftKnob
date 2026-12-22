@@ -229,6 +229,9 @@ const LAUNCH_TOKEN_VAR: &str = "XDG_ACTIVATION_TOKEN";
 
 type Props = HashMap<String, OwnedValue>;
 
+/// The `(sa(iiay)ss)` of the item's `ToolTip` property: icon name, icon pixels, title, description.
+type ToolTip = (String, Vec<(i32, i32, Vec<u8>)>, String, String);
+
 fn signature(text: &str) -> Option<Signature> {
     Signature::try_from(text).ok()
 }
@@ -409,6 +412,15 @@ impl Sni {
     #[zbus(property, name = "IconPixmap")]
     fn icon_pixmap(&self) -> Vec<(i32, i32, Vec<u8>)> {
         self.icon.clone()
+    }
+
+    /// The hover text. On a Plasma panel the tray shows this property's title as the hover's
+    /// first line and its description as the second; an item with no tooltip title shows no
+    /// hover there, whatever its `Title`. The title is the item's own `Title` (one source), with
+    /// no icon and no description. The value never changes, so no `NewToolTip` signal is sent.
+    #[zbus(property, name = "ToolTip")]
+    fn tool_tip(&self) -> ToolTip {
+        (String::new(), Vec::new(), self.title.clone(), String::new())
     }
 
     #[zbus(property)]
@@ -717,7 +729,7 @@ fn items(title: String, notify: &Notify) -> (Sni, Menu) {
 /// on `conn`, with no bus name claimed and no watcher registration - the check's private bus
 /// has no tray, and a running copy of the app owns the real names.
 pub(crate) async fn serve_items(conn: &zbus::Connection, notify: Notify) -> zbus::Result<()> {
-    let (sni, menu) = items("SoftKnob self-test".into(), &notify);
+    let (sni, menu) = items(crate::ui::APP_TITLE.into(), &notify);
     conn.object_server().at("/StatusNotifierItem", sni).await?;
     conn.object_server().at("/Menu", menu).await?;
     Ok(())

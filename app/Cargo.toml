@@ -1,6 +1,6 @@
 [package]
 name = "softknob"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "SoftKnob - control one LG monitor (DDC/CI through ddcutil) from KDE's system tray"
 license = "GPL-3.0-or-later"

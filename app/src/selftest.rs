@@ -5175,6 +5175,41 @@ fn frames_resumed_after(repaint: &crate::engine::Repaint, stalled_at: Option<u64
     resumed
 }
 
+/// What the served tray item answers to `Properties.Get` for `Title` and `ToolTip`, read over
+/// the bus the way a tray host reads them: `(title, tooltip title, tooltip description)`. The
+/// hover text on a Plasma panel is the tooltip's title, so it must be the app's name.
+fn read_tooltip(client: &zbus::Connection, dest: &str) -> Result<(String, String, String), String> {
+    async_io::block_on(async {
+        let get = |name: &'static str| async move {
+            let reply = client
+                .call_method(
+                    Some(dest),
+                    "/StatusNotifierItem",
+                    Some("org.freedesktop.DBus.Properties"),
+                    "Get",
+                    &("org.kde.StatusNotifierItem", name),
+                )
+                .await
+                .map_err(|e| format!("Get {name}: {e}"))?;
+            reply
+                .body()
+                .deserialize::<zvariant::OwnedValue>()
+                .map_err(|e| format!("Get {name}: {e}"))
+        };
+        let title = get("Title").await?;
+        let title = String::try_from(title).map_err(|e| format!("Title is not a string: {e}"))?;
+        let tip = get("ToolTip").await?;
+        let zvariant::Value::Structure(fields) = &*tip else {
+            return Err(format!("ToolTip is not a struct: {:?}", *tip));
+        };
+        let text = |i: usize| match fields.fields().get(i) {
+            Some(zvariant::Value::Str(s)) => Ok(s.to_string()),
+            other => Err(format!("ToolTip field {i} is not a string: {other:?}")),
+        };
+        Ok((title, text(2)?, text(3)?))
+    })
+}
+
 /// `raise` and `raisetray`, on the check's hidden KWin with
 /// the app's REAL window (`crate::run_window`) and the app's REAL tray objects
 /// (`tray::serve_items`: the same item and menu `tray::run` serves) on the check's private bus,
@@ -5280,7 +5315,10 @@ fn raise_steps(stand: &StandIn) -> Vec<Step> {
     if let Some(app) = holder.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
         app.quitting = false; // the next session starts from a running app
     }
-    let raise_ok = cases_ok && wrong_bounds.is_empty() && debug_ok && items_inline;
+    let tooltip = read_tooltip(&client, &dest);
+    let tooltip_ok = matches!(&tooltip, Ok((title, tip, extra))
+        if !tip.is_empty() && tip == crate::ui::APP_TITLE && tip == title && extra.is_empty());
+    let raise_ok = cases_ok && wrong_bounds.is_empty() && debug_ok && items_inline && tooltip_ok;
     let raise = step(
         "raise",
         raise_ok,
@@ -5290,7 +5328,10 @@ fn raise_steps(stand: &StandIn) -> Vec<Step> {
              Token::from_bus bounds (empty, 7, {max}, {over} bytes, a space, a newline, non-ASCII, \
              a NUL): {}; Debug of a token prints {debug_text:?} (must not hold the token). The item \
              and the menu run each call inline, in arrival order (zbus's \
-             Interface::spawn_tasks_for_methods false for both): {}. Not \
+             Interface::spawn_tasks_for_methods false for both): {}. The item's \
+             `ToolTip`, read over the bus as a tray host reads it (title, tooltip title, description): \
+             {tooltip:?} (the tooltip title is what a Plasma panel shows on hover: it must be the \
+             app's name, the same as `Title`, with an empty description: {tooltip_ok}). Not \
              provable here: KWin lets any token through when no window is active (kwin \
              activation.cpp:576-578), so KDE's real token over another active window, and a \
              window behind another one, are checked by hand on the desktop.",
