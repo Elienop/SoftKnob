@@ -120,6 +120,40 @@ The wall was written and tested on one machine: KDE Plasma 6.8 on Wayland, KWin 
   read-only inside, one per line, relative to the project folder; a line starting with `#` is a
   comment.
 
+## coverage.sh
+
+Not part of the wall. `tools/coverage.sh` measures which lines of the program the self-test
+runs, and writes `app/target/coverage/lcov.info`: the report that `sonar-project.properties`
+hands to a SonarQube scan. Nothing else reads it, and the program does not need it.
+
+It builds a second, counting copy of the program (rustc's own `-C instrument-coverage`, for this
+crate only) and runs the self-test with that copy; both of those run through the wall. Then
+`llvm-profdata`, `llvm-cov` and `awk` turn the counts into the report; those run outside the
+wall, as you, on the files the walled run wrote. So it needs everything the wall needs, plus
+`awk` and those two LLVM tools on `PATH`, by those names, in the LLVM version your `rustc` was
+built with (`rustc -vV` prints it). It was run only with a distribution's `rust` and `llvm`
+packages of the same version. A rustup toolchain brings matching tools as its `llvm-tools`
+component, which does not put them on `PATH`, and some distributions install them only under
+versioned names; neither was tried, and the script then stops saying the tool was not found.
+
+```
+tools/coverage.sh
+```
+
+A run takes a few minutes; the first one also builds the dependencies again, because the
+counting copy has its own build folder (`app/target/coverage/`, or `$CARGO_TARGET_DIR/coverage`
+when that is set), apart from the program in `target/release`. Do not install the counting
+copy, and do not start it outside the wall. Run one copy of the script at a time. It ends by
+printing llvm-cov's totals. It deletes the previous report as its first step and writes the new
+one only after the build and every self-test step have passed.
+
+The figure is not exact in either direction. A copy of the app that the self-test kills, or
+that leaves through the tray's Quit, ends without writing its counts, so the lines only those
+copies ran show as not run. And the self-test is compiled into the program, so its own code
+(`selftest.rs`, `standin.rs`) is counted with the rest and is a large part of the total: read
+the per-file figures, not only the total. The file names in the report are relative to the
+project folder.
+
 ## tray-pixmaps.py
 
 Not part of the wall. `python3 tools/tray-pixmaps.py` (run from the project folder; needs
